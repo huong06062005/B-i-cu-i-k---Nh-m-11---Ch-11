@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 class ComboManageController extends Controller
 {
     /**
-     * Ý NGHĨA HÀM: "index" nghĩa là trang danh sách chính. 
+     * CHỨC NĂNG 1: XEM DANH SÁCH CÁC COMBO ĐANG CÓ
      * Vào Database lấy tất cả Combo mới nhất, rồi đổ dữ liệu vào giao diện hiển thị lên màn hình Admin.
      */
     public function index()
@@ -25,7 +25,7 @@ class ComboManageController extends Controller
     }
 
     /**
-     * Ý NGHĨA HÀM: "create" nghĩa là tạo mới. 
+     * CHỨC NĂNG 2: MỞ MÀN HÌNH TẠO MỚI COMBO TOUR
      */
     public function create()
     {
@@ -35,7 +35,7 @@ class ComboManageController extends Controller
     }
 
     /**
-     * Ý NGHĨA HÀM: "store" nghĩa là lưu trữ. 
+     * CHỨC NĂNG 3: XỬ LÝ LÚU TOUR MỚI KHI ADMIN BẤM NÚT LƯU
      * Xử lý khi Admin thêm combo mới ở màn hình tạo mới và bấm nút "LƯU" để cất vào Database.
      */
     public function store(Request $request)
@@ -71,7 +71,7 @@ class ComboManageController extends Controller
         // 3.4 Lấy nội dung mô tả Admin nhập từ Form để chuẩn bị lưu vào Database
         $moTaGoc = $request->mo_ta;
 
-        // Gom tất cả thông tin lại thành một gói dữ liệu sạch sẽ
+        // Gom tất cả thông tin lại thành một gói dữ liệu 
         $insertData = [
             'name'         => $request->ten_combo,
             'ten_combo'    => $request->ten_combo,
@@ -89,33 +89,35 @@ class ComboManageController extends Controller
         }
 
         // 3.5 BỘ LỌC CHỐNG LỖI: Quét dọn các trường thừa không khớp cột Database thực tế
+        // Máy sẽ tự kiểm tra xem bảng chứa dữ liệu thực tế có những cột nào. Cột nào không có thật thì xóa bỏ
         $safeInsertData = array_filter($insertData, function ($key) {
             return Schema::hasColumn('combos', $key);
         }, ARRAY_FILTER_USE_KEY);
 
-        // 3.6 CHẾ ĐỘ LƯU AN TOÀN: "Được ăn cả, ngã về không"
+        // 3.6 CHẾ ĐỘ LƯU AN TOÀN:
         DB::beginTransaction();
         try {
-            // Bước A: Lưu thông tin cơ bản của Tour
+            // Bước A: Lưu thông tin cơ bản của combo
             $combo = Combo::create($safeInsertData);
             
-            // Bước B: Lưu các dịch vụ đi kèm của Tour đó vào bảng liên kết trung gian
+            // Bước B: Lưu các dịch vụ đi kèm của combo đó vào bảng liên kết trung gian
             $combo->services()->attach($request->services);
             
             DB::commit();
             return redirect()->route('admin.combos.index')->with('success', 'Tạo combo thành công!');
         } catch (\Exception $e) {
+            //Nếu lỗi hủy bỏ toàn bộ, đưa về trang thái ban đầu
             DB::rollBack();
             return redirect()->back()->withInput()->with('error', 'Lỗi: ' . $e->getMessage());
         }
     }
 
     /**
-     * Ý NGHĨA HÀM: "edit" nghĩa là chỉnh sửa. 
+     * CHỨC NĂNG 4: HIỂN THỊ GIAO DIỆN CHỈNH SỬA COMBO TOUR
      */
     public function edit($id)
     {
-        // Tìm cái Tour cần sửa theo ID, nạp sẵn các dịch vụ đi kèm cũ để hiển thị
+        // Hàm findOrFail($id) giúp tìm Combo theo ID, nếu không tồn tại tự động trả về trang 404
         $combo = Combo::with('services')->findOrFail($id);
         $services = Service::all();
         
@@ -123,8 +125,7 @@ class ComboManageController extends Controller
     }
 
     /**
-     * Ý NGHĨA HÀM: "update" nghĩa là cập nhật. 
-     * Hàm này chạy khi Admin sửa xong xuôi ở giao diện và bấm nút "CẬP NHẬT CHỈNH SỬA".
+     * CHỨC NĂNG 5: XỬ LÝ LƯU TOUR KHI ADMIN SỬA VÀ BẤM NÚT CẬP NHẬT 
      */
     public function update(Request $request, $id)
     {
@@ -150,7 +151,6 @@ class ComboManageController extends Controller
             }
         }
 
-        // ĐÃ SỬA: Bỏ hẳn đoạn lọc chữ cũ. Gán bằng nội dung mô tả Admin vừa sửa.
         $moTaGoc = $request->mo_ta;
 
         $updateData = [
@@ -206,13 +206,13 @@ class ComboManageController extends Controller
     }
 
     /**
-     * Ý NGHĨA HÀM: "destroy" nghĩa là tiêu hủy/xóa sổ. 
+     * CHỨC NĂNG 6: XỬ LÝ XÓA TOUR KHỎI HỆ THỐNG
      */
     public function destroy($id)
     {
         $combo = Combo::findOrFail($id);
         
-        // Gỡ liên kết ở bảng trung gian trước để tránh lỗi hệ thống khóa ngoại của MySQL
+        // Gỡ liên kết ở bảng trung gian 
         $combo->services()->detach();
         
         // Tiến hành xóa sổ hoàn toàn gói Tour Combo du lịch này
