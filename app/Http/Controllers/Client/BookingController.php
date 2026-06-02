@@ -24,7 +24,6 @@ class BookingController extends Controller
      */
     public function store(Request $request)
     {
-        // 1. Validation giữ nguyên để kiểm tra tính hợp lệ từ giao diện
         $request->validate([
             'combo_id'      => 'required|exists:combos,id',
             'customer_name' => 'required|string|max:255',
@@ -38,16 +37,17 @@ class BookingController extends Controller
 
         $combo = Combo::findOrFail($request->combo_id);
 
-        // 2. Tính toán tổng tiền
         $pricePerAdult = $combo->real_price > 0 ? $combo->real_price : ($combo->total_price ?? $combo->price ?? 4500000);
         $pricePerChild = $pricePerAdult * 0.7;
 
         $totalPrice = ($request->adult_count * $pricePerAdult) + ($request->child_count * $pricePerChild);
 
-        // 3. 🔥 ĐA SỬA: Chỉ lưu đúng những cột thực tế bảng bookings của em đang có trong Database
         Booking::create([
-            'user_id'        => Auth::id(), // Hệ thống tự map thông tin Tên, Email qua ID này
+            'user_id'        => Auth::id(),
             'combo_id'       => $combo->id,
+            'customer_name'  => $request->customer_name,
+            'email'          => $request->email,
+            'phone_number'   => $request->phone, 
             'adults'         => $request->adult_count,
             'children'       => $request->child_count,
             'departure_date' => $request->check_in,
@@ -72,26 +72,42 @@ class BookingController extends Controller
 
         return view('client.bookings.history', compact('bookings'));
     }
+
     /**
-     * Xử lý khách hàng tự hủy đặt combo khi trạng thái vẫn đang là 'pending'
+     * Xử lý khách hàng tự hủy đặt combo
      */
     public function cancel($id)
     {
-        // Chỉ tìm đơn đặt thuộc về chính người đang đăng nhập
         $booking = Booking::where('id', $id)
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        // Chỉ cho phép hủy khi trạng thái đơn là chờ duyệt (pending)
         if ($booking->status !== 'pending') {
-            return redirect()->back()->with('error', 'Không thể hủy đơn đặt này vì đã được ban quản trị phê duyệt hoặc xử lý từ trước.');
+            return redirect()->back()->with('error', 'Không thể hủy đơn đặt này vì đã được xử lý.');
         }
 
-        // Cập nhật trạng thái thành 'cancelled' (Đã hủy)
-        $booking->update([
-            'status' => 'cancelled'
-        ]);
+        $booking->update(['status' => 'cancelled']);
 
-        return redirect()->back()->with('success', 'Hủy yêu cầu đặt combo #' . sprintf('%05d', $booking->id) . ' thành công.');
+        return redirect()->back()->with('success', 'Hủy đơn thành công.');
+    }
+
+    /**
+     * Xử lý khi khách bấm "Tôi đã chuyển khoản xong"
+     */
+    public function markAsPaid($id)
+    {
+        $booking = Booking::where('id', $id)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        // Chỉ cho phép chuyển từ pending sang paid
+        if ($booking->status === 'pending') {
+            $booking->status = 'paid';
+            $booking->save();
+            
+            return redirect()->back()->with('success', 'Đã báo thanh toán thành công! Hệ thống đang chờ Admin duyệt.');
+        }
+
+        return redirect()->back()->with('error', 'Trạng thái đơn hàng không hợp lệ.');
     }
 }

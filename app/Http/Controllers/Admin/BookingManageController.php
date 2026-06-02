@@ -4,42 +4,48 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Booking; // Đã import Model Booking để lấy dữ liệu từ database
+use App\Models\Booking;
 
 class BookingManageController extends Controller
 {
     /**
-     * Danh sách đơn đặt chỗ / đơn đặt tour
+     * Danh sách đơn đặt chỗ
      */
     public function index()
     {
-        // 1. Lấy danh sách các đơn hàng mới nhất và phân trang hoặc lấy toàn bộ
-        // Đổi tên biến từ $bookings thành $orders để khớp khít với vòng lặp @foreach($orders) ngoài View
+        // Lấy danh sách kèm thông tin User và Combo
         $orders = Booking::with(['user', 'combo'])->latest()->get();
 
-        // 2. Kiểm tra xem file view có nằm trong thư mục admin/orders/index.blade.php không
         if (view()->exists('admin.orders.index')) {
             return view('admin.orders.index', compact('orders'));
         }
         
-        // Dự phòng an toàn nếu lỡ xóa nhầm file view
         return redirect()->route('admin.dashboard')->with('error', 'Không tìm thấy file view giao diện quản lý đơn hàng.');
     }
 
     /**
-     * Xử lý phê duyệt trạng thái đơn hàng (Khớp với route PATCH admin.orders.update)
+     * Xử lý phê duyệt trạng thái đơn hàng từ Admin
      */
     public function updateStatus(Request $request, $id)
     {
+        // 1. Validate dữ liệu đầu vào
+        $request->validate([
+            'status' => 'required|in:confirmed,cancelled,pending',
+        ]);
+
         $order = Booking::findOrFail($id);
-        $order->status = $request->input('status', 'confirmed');
+
+        // 2. Chỉ cho phép cập nhật khi đơn hàng đang ở trạng thái hợp lệ
+        // Admin xác nhận 'confirmed' thì hệ thống sẽ tính vào doanh thu
+        $order->status = $request->status;
         $order->save();
 
-        return redirect()->route('admin.orders.index')->with('success', 'Cập nhật trạng thái đơn hàng thành công!');
+        return redirect()->route('admin.orders.index')
+                         ->with('success', 'Trạng thái đơn hàng #' . $id . ' đã được cập nhật thành: ' . $request->status);
     }
 
     /**
-     * Xem chi tiết đơn hàng (Khớp với route admin.orders.show)
+     * Xem chi tiết đơn hàng
      */
     public function show($id)
     {
@@ -49,6 +55,6 @@ class BookingManageController extends Controller
             return view('admin.orders.show', compact('order'));
         }
         
-        return back()->with('info', 'Tính năng xem chi tiết đơn hàng đang được hoàn thiện.');
+        return back()->with('info', 'Tính năng chi tiết đơn hàng đang cập nhật.');
     }
 }
