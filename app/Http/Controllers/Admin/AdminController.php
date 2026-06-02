@@ -3,81 +3,56 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Combo;
 use App\Models\Booking;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
 {
     public function dashboard()
     {
-        // 1. Thống kê cơ bản
+        // 1. Thống kê số lượng
         $totalCombos   = Combo::count();
         $totalBookings = Booking::count();
-
-        // 2. 🔥 ĐA TỐI ƯU DOANH THU: Loại bỏ các đơn hàng đã bị HỦY (cancelled) ra khỏi doanh thu hệ thống
-        $totalRevenue = 0;
-        if (Schema::hasTable('bookings')) {
-            // Xác định tên cột tiền hiện tại của bảng bookings
-            $priceColumn = '';
-            foreach (['total_price', 'price', 'gia_tien'] as $col) {
-                if (Schema::hasColumn('bookings', $col)) {
-                    $priceColumn = $col;
-                    break;
-                }
-            }
-
-            // 🎯 CHỈ LẤY những đơn Đã xác nhận (confirmed) hoặc Đang chờ duyệt (pending) để tính doanh thu
-            $bookings = Booking::with('combo')
-                ->whereIn('status', ['confirmed', 'pending']) 
-                ->get();
-
-            foreach ($bookings as $booking) {
-                // Thử lấy giá lưu ở bảng booking trước
-                $currentPrice = $priceColumn ? ($booking->$priceColumn ?? 0) : 0;
-
-                // BẪY LỖI: Nếu giá trị bằng 0, chủ động lôi giá từ bảng combo đắp vào tính toán
-                if ($currentPrice == 0 && isset($booking->combo)) {
-                    $currentPrice = $booking->combo->real_price ?? ($booking->combo->price ?? ($booking->combo->gia_tien ?? 0));
-                }
-
-                // Cộng dồn vào tổng doanh thu
-                $totalRevenue += $currentPrice;
-            }
-        }
-
-        // 3. Đếm người dùng
+        
+        // Kiểm tra nếu bảng users có cột 'role' thì lọc, không thì đếm hết
         $totalUsers = Schema::hasColumn('users', 'role') 
-                      ? User::where('role', 'user')->count() 
-                      : User::count();
+            ? User::where('role', 'user')->count() 
+            : User::count();
 
-        // 4. Thống kê phần trăm trạng thái đơn hàng (Tối ưu hóa chỉ với 1 query)
+        // 2. TÍNH DOANH THU CHUẨN: CHỈ LẤY ĐƠN ĐÃ XÁC NHẬN (CONFIRMED)
+        $totalRevenue = Booking::where('status', 'confirmed')->sum('total_price');
+
+        // 3. Thống kê trạng thái đơn hàng
         $statusCounts = Booking::select('status', DB::raw('count(*) as total'))
             ->groupBy('status')
             ->pluck('total', 'status');
 
         $confirmedCount = $statusCounts['confirmed'] ?? 0;
-        $pendingCount   = $statusCounts['pending'] ?? 0;
+        $pendingCount   = $statusCounts['pending']   ?? 0;
         $cancelledCount = $statusCounts['cancelled'] ?? 0;
+        $paidCount      = $statusCounts['paid']      ?? 0;
 
-        $confirmedPercentage = $totalBookings > 0 ? round(($confirmedCount / $totalBookings) * 100) : 0;
-        $pendingPercentage   = $totalBookings > 0 ? round(($pendingCount / $totalBookings) * 100) : 0;
-        $cancelledPercentage = $totalBookings > 0 ? round(($cancelledCount / $totalBookings) * 100) : 0;
+        // 4. Tính toán phần trăm (tránh lỗi chia cho 0)
+        $totalValid = $totalBookings > 0 ? $totalBookings : 1;
+        $confirmedPercentage = round(($confirmedCount / $totalValid) * 100);
+        $pendingPercentage   = round(($pendingCount / $totalValid) * 100);
+        $cancelledPercentage = round(($cancelledCount / $totalValid) * 100);
 
         return view('admin.dashboard', compact(
             'totalCombos', 'totalBookings', 'totalRevenue', 'totalUsers',
-            'confirmedPercentage', 'pendingPercentage', 'cancelledPercentage'
+            'confirmedPercentage', 'pendingPercentage', 'cancelledPercentage',
+            'confirmedCount', 'pendingCount', 'cancelledCount', 'paidCount'
         ));
     }
 
     public function users()
     {
         $users = Schema::hasColumn('users', 'role') 
-                 ? User::where('role', 'user')->latest()->get() 
-                 : User::latest()->get();
+            ? User::where('role', 'user')->latest()->get() 
+            : User::latest()->get();
 
         return view('admin.users.index', compact('users'));
     }
