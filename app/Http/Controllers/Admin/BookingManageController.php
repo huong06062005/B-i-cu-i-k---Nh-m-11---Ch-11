@@ -25,23 +25,38 @@ class BookingManageController extends Controller
 
     /**
      * Xử lý phê duyệt trạng thái đơn hàng từ Admin
+     * Đồng bộ theo giải pháp mượn cột "note" để check trạng thái thanh toán
      */
     public function updateStatus(Request $request, $id)
     {
-        // 1. Validate dữ liệu đầu vào
+        // 1. Validate dữ liệu đầu vào từ Form Admin (Chấp nhận confirmed, cancelled, pending)
         $request->validate([
             'status' => 'required|in:confirmed,cancelled,pending',
         ]);
 
         $order = Booking::findOrFail($id);
 
-        // 2. Chỉ cho phép cập nhật khi đơn hàng đang ở trạng thái hợp lệ
-        // Admin xác nhận 'confirmed' thì hệ thống sẽ tính vào doanh thu
+        // 2. Logic kiểm tra điều kiện an toàn: Nếu Admin chọn Duyệt đơn (confirmed)
+        if ($request->status === 'confirmed') {
+            // Kiểm tra chuỗi [Đã thanh toán] trong cột note có sẵn
+            if (!str_contains((string)$order->note, '[Đã thanh toán]')) {
+                return redirect()->back()
+                                 ->with('error', 'Không thể phê duyệt đơn hàng #' . $id . ' do khách hàng chưa hoàn tất thủ tục thanh toán!');
+            }
+        }
+
+        // 3. Cập nhật trạng thái hợp lệ ('confirmed' hoặc 'cancelled') vào cột status có sẵn
         $order->status = $request->status;
         $order->save();
 
-        return redirect()->route('admin.orders.index')
-                         ->with('success', 'Trạng thái đơn hàng #' . $id . ' đã được cập nhật thành: ' . $request->status);
+        // 4. Redirect ngược lại trang danh sách đơn hàng kèm thông báo thành công
+        // Thay vì ép cứng route, dùng redirect()->back() hoặc route() chuẩn của Admin máy em
+        if (route('admin.orders.index')) {
+            return redirect()->route('admin.orders.index')
+                             ->with('success', 'Trạng thái đơn hàng #' . $id . ' đã được cập nhật thành thành công.');
+        }
+
+        return redirect()->back()->with('success', 'Trạng thái đơn hàng #' . $id . ' đã được cập nhật thành công.');
     }
 
     /**

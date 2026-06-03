@@ -20,7 +20,7 @@ class BookingController extends Controller
     }
 
     /**
-     * Xử lý lưu đơn đặt combo vào database
+     * Xử lý lưu đơn đặt combo vào database và chuyển hướng sang trang thanh toán
      */
     public function store(Request $request)
     {
@@ -42,7 +42,7 @@ class BookingController extends Controller
 
         $totalPrice = ($request->adult_count * $pricePerAdult) + ($request->child_count * $pricePerChild);
 
-        Booking::create([
+        $booking = Booking::create([
             'user_id'        => Auth::id(),
             'combo_id'       => $combo->id,
             'customer_name'  => $request->customer_name,
@@ -52,20 +52,54 @@ class BookingController extends Controller
             'children'       => $request->child_count,
             'departure_date' => $request->check_in,
             'total_price'    => $totalPrice, 
-            'status'         => 'pending', 
+            'status'         => 'pending', // Mặc định là chờ duyệt
             'note'           => $request->note,
         ]);
 
-        return redirect()->route('booking.history')
-                         ->with('success', 'Bạn đã đặt combo thành công! Vui lòng chờ xác nhận.');
+        return redirect()->route('booking.payment', $booking->id)
+                         ->with('success', 'Đặt combo thành công! Vui lòng hoàn tất thủ tục thanh toán.');
     }
 
     /**
-     * Hiển thị lịch sử đặt combo
+     * Hiển thị giao diện quét mã QR thanh toán (VietQR)
+     */
+    public function payment($id)
+    {
+        $booking = Booking::where('id', $id)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        return view('client.bookings.payment', compact('booking'));
+    }
+
+    /**
+     * GIẢI PHÁP AN TOÀN TUYỆT ĐỐI: Mượn cột note để đánh dấu chuỗi 'Đã thanh toán'
+     * Giữ nguyên status = 'pending' để bên Admin vẫn hiện "Chờ xử lý"
+     */
+    public function paymentProcess($id)
+    {
+        $booking = Booking::where('id', $id)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        // Lấy ghi chú cũ của khách (nếu có) và nối thêm từ khóa [Đã thanh toán] vào đầu hoặc cuối
+        $currentNote = $booking->note ? $booking->note . ' ' : '';
+        
+        $booking->update([
+            'status' => 'pending', // 🌟 Giữ nguyên pending để Admin thấy chữ "Chờ xử lý" và có nút Duyệt
+            'note'   => $currentNote . '[Đã thanh toán]' // Đánh dấu trạng thái thanh toán vào đây
+        ]);
+
+        return redirect()->route('booking.history')
+                         ->with('success', 'Thanh toán hoàn tất! Yêu cầu của bạn đang chờ hệ thống duyệt.');
+    }
+
+    /**
+     * Hiển thị lịch sử đặt combo của khách hàng hiện tại
      */
     public function history()
     {
-        $bookings = Booking::where('user_id', auth()->id())
+        $bookings = Booking::where('user_id', Auth::id())
                             ->with('combo')
                             ->latest()
                             ->get();
@@ -74,7 +108,7 @@ class BookingController extends Controller
     }
 
     /**
-     * Xử lý khách hàng tự hủy đặt combo
+     * Xử lý khách hàng tự chủ động hủy đơn hàng
      */
     public function cancel($id)
     {
@@ -82,32 +116,13 @@ class BookingController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
+        // Cho phép hủy khi trạng thái đơn là pending (Chờ duyệt)
         if ($booking->status !== 'pending') {
             return redirect()->back()->with('error', 'Không thể hủy đơn đặt này vì đã được xử lý.');
         }
 
         $booking->update(['status' => 'cancelled']);
 
-        return redirect()->back()->with('success', 'Hủy đơn thành công.');
-    }
-
-    /**
-     * Xử lý khi khách bấm "Tôi đã chuyển khoản xong"
-     */
-    public function markAsPaid($id)
-    {
-        $booking = Booking::where('id', $id)
-            ->where('user_id', Auth::id())
-            ->firstOrFail();
-
-        // Chỉ cho phép chuyển từ pending sang paid
-        if ($booking->status === 'pending') {
-            $booking->status = 'paid';
-            $booking->save();
-            
-            return redirect()->back()->with('success', 'Đã báo thanh toán thành công! Hệ thống đang chờ Admin duyệt.');
-        }
-
-        return redirect()->back()->with('error', 'Trạng thái đơn hàng không hợp lệ.');
+        return redirect()->back()->with('success', 'Hủy đơn hàng thành công.');
     }
 }

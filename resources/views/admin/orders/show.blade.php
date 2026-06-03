@@ -43,7 +43,7 @@
                     </div>
                 </div>
 
-                {{-- PHẦN CHI TIẾT CHUYẾN ĐI (ĐỌC DỮ LIỆU THỰC TẾ 100%) --}}
+                {{-- PHẦN CHI TIẾT CHUYẾN ĐI --}}
                 <div class="border-t border-slate-100 pt-6">
                     <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Chi tiết chuyến đi</h3>
                     <div class="space-y-3">
@@ -51,7 +51,6 @@
                             <i class="fas fa-calendar-alt w-6 text-emerald-500"></i> Ngày khởi hành: 
                             <span class="font-semibold text-slate-900">
                                 @php
-                                    // Đọc trực tiếp trường departure_date vừa đồng bộ từ Controller mới qua
                                     $realDate = $order->departure_date ?? ($order->check_in ?? null);
                                 @endphp
                                 
@@ -89,25 +88,52 @@
                         <p class="text-xs text-slate-500 italic">Gói dịch vụ cao cấp</p>
                     </div>
                 </div>
+                
                 <div class="border-t border-slate-200 pt-4 flex justify-between items-end">
                     <span class="text-sm font-bold text-slate-500 uppercase">Tổng thanh toán</span>
                     
                     @php
                         $finalPrice = $order->total_price ?? ($order->price ?? 0);
-                        
                         if ($finalPrice == 0 && isset($order->combo)) {
                             $finalPrice = $order->combo->real_price ?? ($order->combo->price ?? ($order->combo->gia_tien ?? 0));
                         }
                     @endphp
                     <span class="text-2xl font-black text-blue-600">{{ number_format($finalPrice, 0, ',', '.') }}đ</span>
                 </div>
+
+                {{-- 🔥 ĐÃ SỬA: Bộ lọc điều kiện kiểm tra chuỗi note nghiêm ngặt chống hiển thị sai lệch dữ liệu --}}
+                <div class="border-t border-slate-200 mt-4 pt-4 flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Thanh toán:</span>
+                    @if(!empty($order->note) && str_contains((string)$order->note, '[Đã thanh toán]'))
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold tracking-wide flex items-center">
+                            <i class="fas fa-check-circle mr-1"></i> ĐÃ THANH TOÁN
+                        </span>
+                    @elseif($order->status == 'confirmed')
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold tracking-wide flex items-center">
+                            <i class="fas fa-check-circle mr-1"></i> ĐÃ THANH TOÁN
+                        </span>
+                    @else
+                        <span class="px-3 py-1 bg-rose-100 text-rose-700 border border-rose-200 rounded-full text-xs font-bold tracking-wide flex items-center">
+                            <i class="fas fa-exclamation-circle mr-1"></i> CHƯA THANH TOÁN
+                        </span>
+                    @endif
+                </div>
             </div>
         </div>
 
+        {{-- KHU VỰC YÊU CẦU BỔ SUNG --}}
         <div class="px-8 pb-8">
             <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
                 <h4 class="text-xs font-bold text-blue-700 uppercase mb-1">Yêu cầu bổ sung:</h4>
-                <p class="text-sm text-slate-600 italic">"{{ $order->note ?? ($order->ghi_chu ?? 'Không có yêu cầu đặc biệt') }}"</p>
+                @php
+                    $rawNote = $order->note ?? '';
+                    // Chỉ thực hiện xử lý cắt chuỗi nếu cột note thực sự có dữ liệu
+                    $cleanNote = !empty($rawNote) ? trim(str_replace('[Đã thanh toán]', '', $rawNote)) : '';
+                    if(empty($cleanNote)) {
+                        $cleanNote = 'Không có yêu cầu đặc biệt';
+                    }
+                @endphp
+                <p class="text-sm text-slate-600 italic">"{{ $cleanNote }}"</p>
             </div>
         </div>
     </div>
