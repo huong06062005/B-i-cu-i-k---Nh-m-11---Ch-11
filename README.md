@@ -1,58 +1,47 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="300" alt="Laravel Logo">
 </p>
 
-## About Laravel
+# 🌏 Cẩm Nang Du Lịch Việt
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Website chia sẻ kinh nghiệm và cẩm nang du lịch Việt Nam, xây dựng bằng **Laravel 12**.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+🔗 **Demo trực tuyến:** [https://a-ltw2-chude9.onrender.com](https://a-ltw2-chude9.onrender.com) *(cập nhật sau khi deploy)*
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+📝 **BẢN MỀM BÁO CÁO NHÓM 9**
+* **Thông tin thành viên nhóm:** Nguyễn Minh Phương (23015765), Nguyễn Thị Huyền Trang (23015179)
+* **Link drive public bản mềm:** [https://drive.google.com/file/d/1q0alqi6C2TQFQa...](https://drive.google.com/file/d/1q0alqi6C2TQFQajfrjlRGowUPmrCRyYw/view?usp=sharing)
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## ✨ Tính năng cốt lõi
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+* **Hệ thống Quản lý:** Thêm, sửa, xóa các dịch vụ lữ hành thành phần và gói combo du lịch linh hoạt.
+* **Bộ lọc thông minh:** Tìm kiếm và quét nhanh các gói tour theo địa điểm, khoảng giá và dịch vụ đi kèm.
+* **Xử lý hóa đơn:** Đặt đơn trực tuyến an toàn, tích hợp luồng hiển thị cổng toán qua mã VietQR động.
+* **Hiển thị đa nền tảng:** Giao diện tối ưu Responsive bằng Tailwind CSS, hoạt động mượt mà trên cả máy tính lẫn điện thoại di động.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## 📊 Thống kê hoạt động kho lưu trữ
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+<table align="center" style="margin: 0 auto; border-collapse: collapse; border: none;">
+  <tr style="border: none;">
+    <!-- Khối 1: Thống kê tài khoản -->
+    <td align="center" style="border: none; padding: 10px; vertical-align: top;">
+      <a href="https://github.com/anuraghazra/github-readme-stats">
+        <img src="https://github-readme-stats.vercel.app/api?username=huong0606&show_icons=true&theme=tokyonight&locale=vi&hide_border=false" 
+             alt="GitHub Stats của huong0606" 
+             style="max-width: 100%; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.15);" />
+      </a>
+    </td>
+    <!-- Khối 2: Ngôn ngữ sử dụng -->
+    <td align="center" style="border: none; padding: 10px; vertical-align: top;">
+      <a href="https://github.com/anuraghazra/github-readme-stats">
+        <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=huong0606&layout=compact&theme=tokyonight&locale=vi&hide_border=false" 
+             alt="Top Ngôn ngữ của huong0606" 
+             style="max-width: 100%; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.15);" />
+      </a>
+    </td>
+  </tr>
+</table>
