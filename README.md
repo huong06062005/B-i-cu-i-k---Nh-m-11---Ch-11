@@ -20,26 +20,6 @@
   1. Nguyễn Trung Anh (MSV: 230155676)
   2. Vũ Thu Hương (MSV: 23015586)
   3. Đinh Thị Duyên (MSV: 23016504)
-
+📂 **Liên kết tài liệu:** [Xem Bản Mềm Báo Cáo Nhóm 11 Tại Đây](https://drive.google.com/file/d/1rfDSdACYFJ3d4fG70O0W96W3JywHwRlN/view?usp=drive_link)
 ---
 
-## 📊 Thống Kê Hoạt Động Kho Lưu Trữ
-
-<table align="center" style="margin: 0 auto; border-collapse: collapse; border: none;">
-  <tr style="border: none;">
-    <td align="center" style="border: none; padding: 10px; vertical-align: top;">
-      <a href="https://github.com/anuraghazra/github-readme-stats">
-        <img src="https://github-readme-stats.vercel.app/api?username=huong0606&show_icons=true&theme=tokyonight&locale=vi&hide_border=false" 
-             alt="GitHub Stats của huong0606" 
-             style="max-width: 100%; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.15);" />
-      </a>
-    </td>
-    <td align="center" style="border: none; padding: 10px; vertical-align: top;">
-      <a href="https://github.com/anuraghazra/github-readme-stats">
-        <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=huong0606&layout=compact&theme=tokyonight&locale=vi&hide_border=false" 
-             alt="Top Ngôn ngữ của huong0606" 
-             style="max-width: 100%; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.15);" />
-      </a>
-    </td>
-  </tr>
-</table>
